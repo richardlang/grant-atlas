@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103f46">
+  <meta name="description" content="Explore 25 research funding programmes in the UPC calendar. Filter estimated application, decision and start months for doctoral through leading researchers.">
+  <title>Grant Atlas · Research grant calendar</title>
+  <link rel="icon" href="./assets/atlas.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./grants.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4m9-4v4M3.5 10.5h17M8 14h2m4 0h2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V21L12 17.4 6.5 21Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8.5v.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.4 15.4 5 5"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24"><path d="M3.5 4v16h17M7 7h7m-4 5h9m-6 5h6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6h12m-12 6h12m-12 6h12M3.5 6h.5m-.5 6h.5m-.5 6h.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-stage" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5-10-5Zm4 2v5c3 3.2 9 3.2 12 0v-5m3-1v6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><ellipse cx="12" cy="12" rx="4" ry="8.8"/><path d="M3.2 12h17.6"/></symbol>
+    <symbol id="i-phase" viewBox="0 0 24 24"><path d="M3.5 7h8m4 0h5m-17 10h3m4 0h10"/><circle cx="13.5" cy="7" r="2"/><circle cx="8.5" cy="17" r="2"/></symbol>
+    <symbol id="i-apply" viewBox="0 0 24 24"><path d="m5 15 10-10 4 4L9 19l-5 1 1-5Zm8-8 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.8 2.8L16 9.2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4m-5-11h7v7m-1-6-9 9"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5m0-10v5h5"/></symbol>
+  </svg>
+  <a class="skip" href="#explorer">Skip to programmes</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="#" id="home-link" aria-label="Grant Atlas home"><img src="./assets/atlas.svg" alt="" width="34" height="34"><span>Grant Atlas</span></a>
+      <nav class="topnav" aria-label="Main navigation">
+        <button id="explore-nav" type="button" class="nav-item active" aria-current="page">Explore</button>
+        <button id="saved-nav" type="button" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Saved <span id="saved-count" class="count">0</span></button>
+        <span class="nav-rule" aria-hidden="true"></span>
+        <button id="about-nav" type="button" class="nav-item" aria-label="About this calendar"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span class="about-label">About</span></button>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="page-title">
+      <img class="hero-art" src="./assets/barcelona.webp" alt="" width="1480" height="528" fetchpriority="high">
+      <div class="hero-copy">
+        <div class="kicker"><span aria-hidden="true"></span>Universitat Politècnica de Catalunya</div>
+        <h1 id="page-title">Research grant <em>calendar</em></h1>
+        <p>Explore estimated application windows, decisions and start dates for research funding at UPC.</p>
+        <div class="hero-meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span id="coverage-label">Nov 2025 – Dec 2027</span></span>
+          <span class="hero-separator" aria-hidden="true"></span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span id="total-label">25 programmes</span></span>
+        </div>
+      </div>
+    </section>
+    <section id="explorer" class="explorer" aria-labelledby="explorer-title" tabindex="-1">
+      <div class="explorer-heading">
+        <h2 id="explorer-title">Programme explorer</h2>
+        <div class="view-switch" role="group" aria-label="Display mode">
+          <button type="button" data-view="timeline" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-timeline"/></svg>Timeline</button>
+          <button type="button" data-view="list" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+        </div>
+      </div>
+      <div class="filters" role="search" aria-label="Find funding programmes">
+        <label class="search-control">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sr-only">Search programmes</span>
+          <input type="search" id="search" maxlength="160" placeholder="Search programmes…" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <label class="select-control">
+          <svg class="icon" aria-hidden="true"><use href="#i-stage"/></svg>
+          <span class="sr-only">Career stage</span>
+          <select id="stage"><option value="">All career stages</option></select>
+          <svg class="chevron icon" aria-hidden="true"><use href="#i-down"/></svg>
+        </label>
+        <label class="select-control">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+          <span class="sr-only">Funding source</span>
+          <select id="region"><option value="">All funding sources</option></select>
+          <svg class="chevron icon" aria-hidden="true"><use href="#i-down"/></svg>
+        </label>
+        <label class="select-control">
+          <svg class="icon" aria-hidden="true"><use href="#i-phase"/></svg>
+          <span class="sr-only">Call phase</span>
+          <select id="phase"><option value="">All phases</option></select>
+          <svg class="chevron icon" aria-hidden="true"><use href="#i-down"/></svg>
+        </label>
+      </div>
+      <div id="active-filter-line" class="active-filter-line" hidden><span id="filter-summary"></span><button type="button" class="text-btn" id="clear-filters"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Clear filters</button></div>
+      <div class="calendar-panel">
+        <div class="panel-toolbar">
+          <div class="date-controls">
+            <div class="year-switch" role="group" aria-label="Display year" id="year-switch"></div>
+            <label class="month-control">
+              <span class="sr-only">Filter by month</span>
+              <select id="month"><option value="">All months</option></select>
+              <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </label>
+          </div>
+          <div class="legend" aria-label="Calendar colours">
+            <span><i class="swatch application"></i>Application</span>
+            <span><i class="swatch decision"></i>Decision</span>
+            <span><i class="swatch start"></i>Start</span>
+          </div>
+        </div>
+        <p id="result-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+        <div id="results"></div>
+        <noscript><p class="no-script">Enable JavaScript to filter the calendar, or <a href="./assets/upc-calendar.webp">open the original UPC chart</a>.</p></noscript>
+        <div class="panel-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <span>Months are estimates from the UPC chart. Check each <a href="https://talenthub.upc.edu/en/jobs" target="_blank" rel="noopener noreferrer">official call</a> for deadlines.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="frame footer">
+    <span>Grant Atlas <span class="footer-divider">/</span> UPC research funding</span>
+    <a href="./assets/upc-calendar.webp" target="_blank" rel="noopener">Original UPC chart <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </footer>
+  <dialog id="detail" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-top"><span id="sheet-context"></span><button type="button" id="close-sheet" class="icon-btn" aria-label="Close details" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </dialog>
+  <p id="announcement" class="sr-only" role="status"></p>
+</body>
+</html>
