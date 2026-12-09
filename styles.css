@@ -168,6 +168,8 @@ kbd { border: 1px solid #dce2de; border-radius: .26rem; padding: .02rem .33rem; 
   position: relative; align-content: center; grid-auto-rows: 1.49rem; column-gap: 0; row-gap: .17rem; padding: .32rem 0;
   background-image: linear-gradient(to right, #e4e9e4 1px, transparent 1px); background-size: calc(100% / var(--months)) 100%;
 }
+.undated-track { grid-column: 1 / -1; align-self: center; padding-inline: .7rem; font-size: .82rem; color: var(--muted); }
+.undated-card { margin: .25rem 0; color: var(--muted); font-size: .85rem; }
 .bar {
   container-type: inline-size; min-width: 0; align-self: stretch; margin: 0 .16rem; border-left: .19rem solid var(--stripe);
   border-radius: .3rem; color: var(--phase-ink); background: var(--fill); padding: 0 .1rem; overflow: hidden;

@@ -1,6 +1,6 @@
 # Grant Atlas
 
-A static, interactive edition of the Universitat Politècnica de Catalunya research calls calendar. It covers November 2025 through December 2027. The 25 programmes retain the chart’s R1–R4 grouping, funding sources, estimated months and internal-review markers.
+An independent research funding calendar for students, staff and research groups at the Universitat Politècnica de Catalunya. The timeline covers November 2025 through December 2027 and combines the original UPC chart with calls from UPC and funders. Programme details can include milestones beyond the timeline.
 
 ## Open the website
 
@@ -21,9 +21,12 @@ The same files can be placed in a `docs` directory. In that case select **/docs*
 
 ## Maintain the calendar
 
-Edit `grants.js` in the published files. In the development checkout the website files live under `dist/`. Each programme has a stable ID for links and bookmarks, a name, a stage, a funding region, a short description, an official source and a list of periods.
+Edit `grants.js` in the repository root. Each programme has a stable ID for links and bookmarks, a name, a primary applicant group, a funding region, a short description, an official source and a list of periods.
 
-- Use `YYYY-MM` for month values. Each period includes its start and end months. Omit the end for a single month.
+- Use `YYYY-MM` or `YYYY-MM-DD` for inclusive dates. Omit the end for a single milestone. When the source gives a closing time, set `time` to the Barcelona time in 24-hour format.
+- Set `timing` to `published` for an official date or `expected` for a forecast. Legacy chart periods default to estimated. Use `label` to identify a route, submission stage or cutoff. Keep period indices stable for existing deep links.
+- Use `R0` for bachelor’s and master’s students, `R1`–`R4` for researcher career stages, `TEAM` for research teams and consortia, or `STAFF` for technical and professional staff. Add `alsoFor` to include additional eligible groups in the applicant filter. Programmes appear once in the unfiltered listing.
+- An entry with an empty `periods` array and an `undated` explanation appears when browsing without a month or phase filter. For individually advertised vacancies within a published year-round scheme, use a rolling application period.
 - Use `application`, `decision` or `start` for the phase. The last two correspond to “resolution” and “incorporation” on the poster.
 - Add `cohort` when the source explicitly prints a call year. Leave the field absent when no year is printed.
 - Set `rolling: true` on a period for vacancy-based, year-round applications. Set `internalReview: true` on a programme marked with an asterisk in the source.

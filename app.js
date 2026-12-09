@@ -3,13 +3,17 @@
 (() => {
   const calendar = window.GRANT_CALENDAR;
   const stages = {
+    R0: "Bachelor’s and master’s students",
     R1: "Doctoral researchers",
     R2: "Recognised researchers",
     R3: "Established researchers",
-    R4: "Leading researchers"
+    R4: "Leading researchers",
+    TEAM: "Research teams and consortia",
+    STAFF: "Technical and professional staff"
   };
   const regions = { ES: "Spain", CAT: "Catalonia", UPC: "UPC", EU: "European Union", OTHER: "Other funders" };
-  const stageTerms = { R1: "PhD predoctoral doctoral", R2: "postdoc postdoctoral", R3: "established", R4: "senior leading" };
+  const stageTerms = { R0: "undergraduate bachelor master grau màster", R1: "PhD predoctoral doctoral", R2: "postdoc postdoctoral", R3: "established faculty", R4: "senior leading faculty", TEAM: "PI principal investigator research group consortium", STAFF: "technician administrative management PTGAS" };
+  const studentGuide = "https://www.upc.edu/sga/ca/Beques/beques-per-a-estudis/BequesEstudi/GuiaBeques";
   const phases = {
     application: { name: "Application", short: "Apply", icon: "apply" },
     decision: { name: "Decision", short: "Decision", icon: "check" },
@@ -27,13 +31,17 @@
   const defaultYear = years.includes(String(today.getFullYear())) ? String(today.getFullYear()) : "all";
   const narrowScreen = window.matchMedia("(max-width: 650px)");
   const defaultView = narrowScreen.matches ? "list" : "timeline";
-  const data = calendar.programmes.map((p) => ({
-    ...p,
-    searchText: fold([p.name, p.id, p.aliases, p.description, p.stage, stages[p.stage], stageTerms[p.stage], p.region, regions[p.region]].filter(Boolean).join(" ")),
-    windows: p.periods.map((period, index) => ({
-      ...period, index, from: monthIndex(period.start), to: monthIndex(period.end || period.start)
-    })).sort((a, b) => a.from - b.from || a.index - b.index)
-  }));
+  const data = calendar.programmes.map((p) => {
+    const audiences = [p.stage, ...(p.alsoFor || [])];
+    const terms = audiences.flatMap((code) => [code, stages[code], stageTerms[code]]);
+    return {
+      ...p, audiences,
+      searchText: fold([p.name, p.id, p.aliases, p.description, ...terms, p.region, regions[p.region], ...p.periods.map((w) => w.label)].filter(Boolean).join(" ")),
+      windows: p.periods.map((period, index) => ({
+        ...period, index, from: monthIndex(period.start), to: monthIndex(period.end || period.start)
+      })).sort((a, b) => a.start.localeCompare(b.start) || a.index - b.index)
+    };
+  });
   const byId = new Map(data.map((p) => [p.id, p]));
   const collapsed = new Set();
   let saved = readSaved();
@@ -53,6 +61,23 @@
     if (from === to) return monthAndYear(from);
     if (yearOf(from) === yearOf(to)) return months[from % 12] + "–" + monthAndYear(to);
     return monthAndYear(from) + " – " + monthAndYear(to);
+  }
+  function periodDates(w) {
+    if (w.rolling) return "Year-round vacancies";
+    if (w.start.length === 7 && (!w.end || w.end.length === 7)) return rangeLabel(w.from, w.to);
+    const format = (iso) => {
+      const month = monthAndYear(monthIndex(iso));
+      return iso.length === 10 ? Number(iso.slice(8)) + " " + month : month;
+    };
+    let dates = format(w.start);
+    if (w.end && w.end !== w.start) {
+      const sameMonth = w.from === w.to && w.start.length === 10 && w.end.length === 10;
+      dates = sameMonth ? Number(w.start.slice(8)) + "–" + format(w.end) : dates + " – " + format(w.end);
+    }
+    return dates + (w.time ? ", " + w.time : "");
+  }
+  function timingLabel(w) {
+    return w.timing === "published" ? "Published" : "Estimated";
   }
   function fold(str) {
     return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-–—/]/g, " ");
@@ -191,10 +216,12 @@
     const to = state.month ? from : range.to;
     const results = [];
     for (const p of data) {
-      if ((state.savedOnly && !saved.has(p.id)) || (state.stage && state.stage !== p.stage)
+      if ((state.savedOnly && !saved.has(p.id)) || (state.stage && !p.audiences.includes(state.stage))
           || (state.region && state.region !== p.region) || !tokens.every((t) => p.searchText.includes(t))) continue;
       const windows = p.windows.filter((w) => w.from <= to && w.to >= from && (!state.phase || state.phase === w.phase));
-      if (windows.length) results.push({ p, windows });
+      const showUndated = !p.windows.length && p.undated && !state.month && !state.phase
+        && (!p.undatedYears || state.year === "all" || p.undatedYears.includes(state.year));
+      if (windows.length || showUndated) results.push({ p, windows });
     }
     return results;
   }
@@ -238,9 +265,10 @@
     setPressed("[data-year]", "year", state.year);
     syncMonthOptions(span);
     const selectedTime = state.month ? monthAndYear(monthIndex(state.month)) : state.year === "all" ? "the full calendar" : state.year;
-    const summary = plural(rows.length, "programme") + " with chart dates in " + selectedTime;
+    const summary = plural(rows.length, "programme") + " shown for " + selectedTime;
     $("result-status").textContent = summary;
     $("filter-summary").textContent = summary;
+    $("student-guide").hidden = state.stage !== "R0";
     $("active-filter-line").hidden = !(state.q || state.stage || state.region || state.phase || state.month);
     const content = !rows.length ? emptyState() : state.view === "timeline" ? timeline(rows, span) : directory(rows);
     $("results").replaceChildren(content);
@@ -250,7 +278,7 @@
     const box = element("div", "empty");
     box.append(icon(noSaves ? "bookmark" : "search"));
     box.append(element("h3", "", noSaves ? "No saved programmes yet" : "No matching programmes"));
-    box.append(element("p", "", noSaves ? "Use the bookmark beside a programme to keep it here on this device." : "Try another search, funding source or year to see more of the chart."));
+    box.append(element("p", "", noSaves ? "Use the bookmark beside a programme to keep it here on this device." : "Try another search, funding source or year."));
     const b = button("primary-btn", noSaves ? "explore" : "clear-all");
     b.textContent = noSaves ? "Explore programmes" : "Reset filters and show all years";
     box.append(b);
@@ -289,7 +317,7 @@
     head.append(label, dates);
     return head;
   }
-  function stageBadge(code) { return element("span", "stage-code stage-" + code, code); }
+  function stageBadge(code) { return /^R\d$/.test(code) ? element("span", "stage-code stage-" + code, code) : document.createDocumentFragment(); }
   function timeline(rows, span) {
     const scroll = element("div", "scroller");
     scroll.tabIndex = 0;
@@ -299,7 +327,7 @@
     canvas.style.setProperty("--months", span.to - span.from + 1);
     canvas.append(dateHeader(span, rows.length));
     for (const [code, name] of Object.entries(stages)) {
-      const group = rows.filter(({ p }) => p.stage === code);
+      const group = rows.filter(({ p }) => (state.stage || p.stage) === code);
       if (!group.length) continue;
       const section = element("section", "stage-section stage-" + code);
       const heading = element("h3", "stage-heading");
@@ -329,6 +357,7 @@
     name.append(headingName(p, "strong"), element("small", "", regions[p.region]));
     nameCell.append(name, saveButton(p));
     const track = element("div", "track");
+    if (!windows.length) track.append(element("span", "undated-track", p.undated));
     const laneEnds = [];
     for (const w of windows) {
       const left = Math.max(span.from, w.from);
@@ -341,7 +370,7 @@
       b.style.gridColumn = (left - span.from + 1) + " / " + (right - span.from + 2);
       b.style.gridRow = String(lane + 1);
       const text = element("span", "bar-name");
-      text.append(element("span", "bar-full", w.rolling ? "Applications throughout the year" : phase.name));
+      text.append(element("span", "bar-full", w.label || (w.rolling ? "Applications throughout the year" : phase.name)));
       text.append(element("span", "bar-short", w.rolling ? "Year-round" : phase.short));
       if (w.cohort) text.append(element("span", "bar-cohort", "· " + w.cohort));
       b.append(icon(phase.icon), text);
@@ -351,16 +380,16 @@
     return row;
   }
   function periodButton(p, w, className) {
-    const description = (w.rolling ? "Year-round applications" : phases[w.phase].name) + ", " + rangeLabel(w.from, w.to) + (w.cohort ? ", " + w.cohort + " call" : "");
-    const b = button(className, "grant", p.id, p.name + " · " + description + " (estimated)");
+    const description = [w.label || phases[w.phase].name, periodDates(w), w.rolling ? rangeLabel(w.from, w.to) : "", w.cohort ? w.cohort + " call" : "", timingLabel(w)].filter(Boolean).join(" · ");
+    const b = button(className, "grant", p.id, p.name + " · " + description);
     b.dataset.period = String(w.index);
-    b.title = description + " (estimated)";
+    b.title = description;
     return b;
   }
   function directory(rows) {
     const out = element("div", "directory");
     for (const [code, name] of Object.entries(stages)) {
-      const group = rows.filter(({ p }) => p.stage === code);
+      const group = rows.filter(({ p }) => (state.stage || p.stage) === code);
       if (!group.length) continue;
       const section = element("section", "list-stage");
       const heading = element("h3", "list-stage-heading");
@@ -378,13 +407,14 @@
           const item = element("li");
           const jump = periodButton(p, w, "card-period");
           const phase = element("span", "phase-name " + w.phase);
-          phase.append(element("i", "swatch " + w.phase), phases[w.phase].name);
-          const when = w.rolling ? "Year-round" : rangeLabel(w.from, w.to);
+          phase.append(element("i", "swatch " + w.phase), w.label || phases[w.phase].name);
+          const when = (w.timing === "published" ? "" : "Est. ") + periodDates(w);
           jump.append(phase, element("span", "date-text", when + (w.cohort ? " · " + w.cohort + " call" : "")));
           item.append(jump);
           list.append(item);
         }
         card.append(list);
+        if (!windows.length) card.append(element("p", "undated-card", p.undated));
         if (windows.length > 3) {
           const more = button("text-btn more-dates", "grant", p.id);
           more.textContent = plural(windows.length - 3, "more date");
@@ -405,7 +435,7 @@
   function detailBody(p) {
     const body = document.createDocumentFragment();
     const tags = element("div", "sheet-tags");
-    tags.append(stageBadge(p.stage), stages[p.stage], element("span", "tag-break"), regions[p.region]);
+    tags.append(stageBadge(p.stage), p.audiences.map((code) => stages[code]).join(" · "), element("span", "tag-break"), regions[p.region]);
     const title = headingName(p, "h2");
     title.id = "sheet-title";
     const actions = element("div", "sheet-actions");
@@ -414,10 +444,14 @@
     if (p.internalReview) body.append(element("div", "review-note", "UPC internal evaluation applies. The university uses its protocol for selecting and prioritising candidates for research appointments."));
     if (p.note) {
       const note = element("div", "timing-note");
-      note.append(p.note, element("br"), link(p.noteSource, p.noteUrl));
+      note.append(p.note);
+      if (p.noteUrl) note.append(element("br"), link(p.noteSource || "Official information", p.noteUrl));
       body.append(note);
     }
-    body.append(element("h3", "", "Estimated schedule"), element("p", "fine", "All months shown for this programme in the UPC chart. Check the linked call for exact dates."));
+    body.append(element("h3", "", "Schedule"));
+    if (p.undated) body.append(element("p", "fine", p.undated));
+    if (!p.windows.length) return body;
+    if (p.windows.some((w) => w.time)) body.append(element("p", "fine", "Times are local to Barcelona."));
     const dates = element("ul", "dates-list");
     for (const w of p.windows) {
       const item = element("li");
@@ -426,9 +460,9 @@
         item.setAttribute("aria-current", "true");
       }
       const phase = element("span", "date-phase");
-      phase.append(phaseIcon(w.phase), phases[w.phase].name);
-      const value = element("span", "date-value", w.rolling ? "Year-round vacancies" : rangeLabel(w.from, w.to));
-      if (w.cohort) value.append(element("small", "", w.cohort + " call"));
+      phase.append(phaseIcon(w.phase), w.label || phases[w.phase].name);
+      const value = element("span", "date-value", periodDates(w));
+      value.append(element("small", "", [w.cohort ? w.cohort + " call" : "", timingLabel(w)].filter(Boolean).join(" · ")));
       if (w.rolling) value.append(element("small", "", rangeLabel(w.from, w.to)));
       item.append(phase, value);
       dates.append(item);
@@ -440,27 +474,28 @@
     const body = document.createDocumentFragment();
     const title = element("h2", "", "About this calendar");
     title.id = "sheet-title";
-    body.append(title, element("p", "", "Grant Atlas is an independent interactive edition of the Universitat Politècnica de Catalunya research calls calendar. The chart spans " + rangeLabel(first, last) + " and groups programmes by career stage and funding source."));
+    body.append(title, element("p", "", "Grant Atlas is an independent guide to research funding for students, staff and research groups at the Universitat Politècnica de Catalunya. It combines UPC’s calendar with calls published by the university and funders."));
     body.append(element("h3", "", "Reading the timeline"));
     const legend = element("ul", "about-list");
     const explain = {
-      application: "Application — months when the chart expects applications to be submitted.",
-      decision: "Decision — when the outcome is expected. The chart calls this the resolution.",
-      start: "Start — the expected incorporation or appointment window."
+      application: "Application windows, submission deadlines and internal deadlines.",
+      decision: "Award decisions and selection results.",
+      start: "When a project, placement or contract can begin."
     };
     for (const type of Object.keys(phases)) {
       const li = element("li");
       li.append(phaseIcon(type), element("span", "", explain[type]));
       legend.append(li);
     }
-    body.append(legend, element("p", "", "Each bar covers the months it occupies in the original chart. A call year appears where the chart labels a cohort. Overlapping rounds have separate bars. Year-round rows represent individual vacancies with their own deadlines."));
+    body.append(legend, element("p", "", "Each bar covers one or more calendar months. Open it for exact dates and the call year. Schedules distinguish published dates from estimates. Year-round vacancies have individual deadlines, and programmes without fixed dates appear when browsing without a month or phase filter."));
     body.append(element("h3", "", "Checking a call"), element("p", "", "Official notices can add rounds or change dates. Open a programme to reach its funder or UPC call page for deadlines, eligibility and application instructions. An asterisk marks calls subject to UPC’s internal selection and prioritisation procedure."));
     body.append(element("h3", "", "Sources"));
     const links = element("div", "source-links");
     links.append(
       link("Original UPC chart", "https://talenthub.upc.edu/en/img/estimated-call-calendar.png"),
       link("UPC Talent Hub", "https://talenthub.upc.edu/en"),
-      link("UPC jobs and current calls", "https://talenthub.upc.edu/en/jobs")
+      link("UPC jobs and current calls", "https://talenthub.upc.edu/en/jobs"),
+      link("UPC student scholarship guide", studentGuide)
     );
     body.append(links);
     return body;
@@ -559,13 +594,13 @@
     for (const [value, name] of Object.entries(choices)) $(id).add(new Option(name, value));
     $(id).addEventListener("change", (e) => changeFilters({ [id]: e.currentTarget.value }));
   }
-  addOptions("stage", Object.fromEntries(Object.entries(stages).map(([code, name]) => [code, code + " · " + name])));
+  addOptions("stage", Object.fromEntries(Object.entries(stages).map(([code, name]) => [code, /^R\d$/.test(code) ? code + " · " + name : name])));
   addOptions("region", regions);
   addOptions("phase", Object.fromEntries(Object.entries(phases).map(([code, phase]) => [code, phase.name])));
   function syncFilterHints() {
     $("search").placeholder = narrowScreen.matches ? "Search grants…" : "Search programmes…";
     $("region").options[0].text = narrowScreen.matches ? "All sources" : "All funding sources";
-    $("stage").options[0].text = narrowScreen.matches ? "All stages" : "All career stages";
+    $("stage").options[0].text = "All applicants";
   }
   syncFilterHints();
   narrowScreen.addEventListener("change", syncFilterHints);
