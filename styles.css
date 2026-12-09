@@ -59,9 +59,7 @@ button, a { touch-action: manipulation; }
   mask-image: linear-gradient(90deg, transparent, black 24%);
 }
 .hero-copy { position: relative; width: 64%; padding: 1.8rem clamp(1.35rem, 3vw, 3.05rem) 1.8rem; }
-.kicker { display: flex; align-items: center; gap: .68rem; color: #c9ded6; font-size: .725rem; text-transform: uppercase; letter-spacing: .13em; font-weight: 650; }
-.kicker > span { width: 1.55rem; height: 2px; background: #d7bd85; }
-.hero h1 { margin: .46rem 0 .4rem; font: 400 clamp(2.6rem, 4.55vw, 4.55rem)/1.13 var(--serif); letter-spacing: -.052em; }
+.hero h1 { margin: 0 0 .4rem; font: 400 clamp(2.6rem, 4.55vw, 4.55rem)/1.13 var(--serif); letter-spacing: -.052em; }
 .hero h1 em { font-weight: 400; }
 .hero p { margin: 0; max-width: 36.5rem; color: #e1ece7; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 .hero-meta { display: flex; gap: .9rem; align-items: center; margin-top: 1rem; color: #e0eae5; font-size: .82rem; font-weight: 480; }
@@ -192,7 +190,6 @@ kbd { border: 1px solid #dce2de; border-radius: .26rem; padding: .02rem .33rem; 
 .footer a, .source-link { display: inline-flex; align-items: center; gap: .4rem; }
 .footer a { color: #436256; }
 .footer a .icon, .source-link .icon { width: .86rem; height: .86rem; }
-.footer-divider { display: inline-block; margin-inline: .33rem; color: #86978d; }
 .empty { text-align: center; padding: clamp(2rem,5vw,4.5rem) 1rem; }
 .empty > .icon { width: 2rem; height: 2rem; color: #6b897a; }
 .empty h3 { margin: .65rem 0 .3rem; font: 500 1.6rem/1.2 var(--serif); }
@@ -277,9 +274,7 @@ kbd { border: 1px solid #dce2de; border-radius: .26rem; padding: .02rem .33rem; 
   .hero { border-radius: .7rem; margin-top: 1rem; }
   .hero-copy { width: 100%; padding: 1.45rem 1.15rem 1.35rem; }
   .hero-art { width: 70%; opacity: .25; object-position: 73% 50%; mask-image: linear-gradient(90deg,transparent 0%,black 80%); }
-  .kicker { font-size: .68rem; letter-spacing: .075em; gap: .4rem; }
-  .kicker > span { width: .9rem; }
-  .hero h1 { font-size: clamp(2.35rem,7.8vw,3rem); margin: .55rem 0 .45rem; }
+  .hero h1 { font-size: clamp(2.35rem,7.8vw,3rem); margin-bottom: .45rem; }
   .hero p { max-width: 28rem; font-size: .94rem; }
   .hero-meta { font-size: .77rem; gap: .55rem; margin-top: .85rem; }
   .hero-meta .icon { width: .9rem; height: .9rem; }
