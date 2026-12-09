@@ -457,7 +457,11 @@
     body.append(element("h3", "", "Checking a call"), element("p", "", "Official notices can add rounds or change dates. Open a programme to reach its funder or UPC call page for deadlines, eligibility and application instructions. An asterisk marks calls subject to UPC’s internal selection and prioritisation procedure."));
     body.append(element("h3", "", "Sources"));
     const links = element("div", "source-links");
-    links.append(link("UPC Talent Hub", "https://talenthub.upc.edu/en"), link("UPC jobs and current calls", "https://talenthub.upc.edu/en/jobs"));
+    links.append(
+      link("Original UPC chart", "https://talenthub.upc.edu/en/img/estimated-call-calendar.png"),
+      link("UPC Talent Hub", "https://talenthub.upc.edu/en"),
+      link("UPC jobs and current calls", "https://talenthub.upc.edu/en/jobs")
+    );
     body.append(links);
     return body;
   }
